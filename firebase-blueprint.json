@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user profile and authentication metadata stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string", "description": "Display name of the user" },
+        "email": { "type": "string", "description": "User email address" },
+        "avatar": { "type": "string", "description": "Profile picture URL" },
+        "membership": { "type": "string", "enum": ["Standard Explorer", "Premium Traveler", "VIP Nomad"] },
+        "role": { "type": "string", "enum": ["traveler", "guide", "admin"] },
+        "isVerified": { "type": "boolean", "description": "Whether user email/identity is verified" },
+        "emailVerified": { "type": "boolean", "description": "Firebase Auth email verification status" },
+        "verificationCode": { "type": "string", "description": "6-digit OTP verification code" },
+        "verificationExpiresAt": { "type": "number", "description": "Timestamp when verification code expires" },
+        "verifiedAt": { "type": "string", "description": "ISO timestamp when verified" },
+        "preferredCategories": { "type": "array", "items": { "type": "string" } },
+        "savedDestinationIds": { "type": "array", "items": { "type": "string" } },
+        "totalTripsCount": { "type": "number" },
+        "crowdHoursSaved": { "type": "number" },
+        "carbonSavedKg": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "email", "name"]
+    },
+    "TripItinerary": {
+      "title": "TripItinerary",
+      "description": "User created itinerary stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "destination": { "type": "string" },
+        "startingLocation": { "type": "string" },
+        "travelDays": { "type": "number" },
+        "travelersCount": { "type": "number" },
+        "totalEstimatedBudget": { "type": "number" },
+        "days": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "coverImage": { "type": "string" }
+      },
+      "required": ["id", "userId", "title"]
+    },
+    "UserReview": {
+      "title": "UserReview",
+      "description": "Traveler review for destinations stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "destinationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "rating": { "type": "number" },
+        "travelerType": { "type": "string" },
+        "crowdExperienced": { "type": "string" },
+        "visitMonth": { "type": "string" },
+        "title": { "type": "string" },
+        "comment": { "type": "string" },
+        "proTip": { "type": "string" },
+        "helpfulCount": { "type": "number" },
+        "isVerified": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "destinationId", "userName", "rating", "title", "comment"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "entity": "UserProfile",
+      "description": "User profile documents keyed by auth UID"
+    },
+    "/users/{userId}/trips/{tripId}": {
+      "entity": "TripItinerary",
+      "description": "User generated travel itineraries"
+    },
+    "/reviews/{reviewId}": {
+      "entity": "UserReview",
+      "description": "Crowd-sourced destination reviews with verification tags"
+    }
+  }
+}

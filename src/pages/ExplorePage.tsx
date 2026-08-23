@@ -1,0 +1,278 @@
+import React, { useState } from 'react';
+import { useApp } from '../context/AppContext';
+import { DESTINATIONS_DATA, CATEGORIES } from '../data/destinationsData';
+import { DestinationCard } from '../components/DestinationCard';
+import { DestinationMap } from '../components/DestinationMap';
+import { FamousRoutesSection } from '../components/FamousRoutesSection';
+import { CrowdLevel } from '../types';
+
+export const ExplorePage: React.FC = () => {
+  const { searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, navigateTo } = useApp();
+  const [activeTab, setActiveTab] = useState<'destinations' | 'routes'>('destinations');
+  const [crowdFilter, setCrowdFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'rating' | 'crowd_asc' | 'reviews'>('rating');
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [presetFilter, setPresetFilter] = useState<string>('all');
+
+  // Recommendation presets
+  const presets = [
+    { id: 'all', label: 'All Places' },
+    { id: 'low_crowd', label: '🟢 Less Crowded Gems' },
+    { id: 'top_rated', label: '⭐ Highest Rated' },
+    { id: 'weekend', label: '🚗 Weekend Getaways' },
+    { id: 'budget', label: '💰 Budget-Friendly' }
+  ];
+
+  // Filtering pipeline
+  const filteredDestinations = DESTINATIONS_DATA.filter(dest => {
+    // Search match
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const matchSearch =
+        dest.name.toLowerCase().includes(q) ||
+        dest.city.toLowerCase().includes(q) ||
+        dest.state.toLowerCase().includes(q) ||
+        dest.tags.some(t => t.toLowerCase().includes(q)) ||
+        dest.category.toLowerCase().includes(q);
+      if (!matchSearch) return false;
+    }
+
+    // Category match
+    if (selectedCategory !== 'All' && dest.category !== selectedCategory) {
+      return false;
+    }
+
+    // Crowd filter match
+    if (crowdFilter !== 'all' && dest.currentCrowdLevel !== crowdFilter) {
+      return false;
+    }
+
+    // Preset match
+    if (presetFilter === 'low_crowd') {
+      return dest.currentCrowdLevel === 'low';
+    }
+    if (presetFilter === 'top_rated') {
+      return dest.rating >= 4.8;
+    }
+    if (presetFilter === 'budget') {
+      return dest.entryFee.toLowerCase().includes('free') || dest.entryFee.includes('₹20') || dest.entryFee.includes('₹25') || dest.entryFee.includes('₹40');
+    }
+
+    return true;
+  }).sort((a, b) => {
+    if (sortBy === 'rating') return b.rating - a.rating;
+    if (sortBy === 'crowd_asc') return a.currentCrowdScore - b.currentCrowdScore;
+    if (sortBy === 'reviews') return b.reviewsCount - a.reviewsCount;
+    return 0;
+  });
+
+  return (
+    <div className="space-y-8">
+      {/* Page Header with Main Tab Switcher */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/60 backdrop-blur-xl p-6 rounded-3xl border border-white/10 shadow-xl">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-semibold mb-2">
+            <span>🗺️</span> Destination & Route Explorer
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white">
+            Discover Incredible India
+          </h1>
+          <p className="text-xs text-slate-300 mt-1">
+            Explore {DESTINATIONS_DATA.length} famous landmarks, spiritual hubs, beaches, hill stations, and iconic road trip routes.
+          </p>
+        </div>
+
+        {/* Tab Switcher */}
+        <div className="flex items-center gap-2 bg-slate-950/80 p-1.5 rounded-2xl border border-white/15 self-start md:self-auto">
+          <button
+            onClick={() => setActiveTab('destinations')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'destinations'
+                ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20 font-black'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <span>📍</span> All Destinations ({DESTINATIONS_DATA.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('routes')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'routes'
+                ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20 font-black'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <span>🛣️</span> Famous Routes
+          </button>
+        </div>
+      </div>
+
+      {/* If Famous Routes Tab is active */}
+      {activeTab === 'routes' ? (
+        <FamousRoutesSection />
+      ) : (
+        <>
+          {/* View Mode & Smart Filter Presets */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              {presets.map(p => (
+                <button
+                  key={p.id}
+                  onClick={() => setPresetFilter(p.id)}
+                  className={`px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border cursor-pointer ${
+                    presetFilter === p.id
+                      ? 'bg-teal-500/20 border-teal-500/50 text-teal-300 shadow-md'
+                      : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            {/* View Mode Toggle */}
+            <div className="flex items-center gap-2 bg-slate-950/70 p-1 rounded-2xl border border-white/15 self-start sm:self-auto">
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <span>⊞</span> Grid View
+              </button>
+              <button
+                onClick={() => setViewMode('map')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  viewMode === 'map'
+                    ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <span>📍</span> Map View
+              </button>
+            </div>
+          </div>
+
+          {/* Control Bar: Categories, Crowd Levels, Sorting */}
+          <div className="bg-slate-900/60 backdrop-blur-xl p-5 rounded-3xl border border-white/10 shadow-lg space-y-4">
+            {/* Category Pills */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              {CATEGORIES.map(cat => (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+                    selectedCategory === cat.id
+                      ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
+                      : 'bg-slate-950/40 text-slate-300 hover:text-white border border-white/10'
+                  }`}
+                >
+                  <span>{cat.icon}</span>
+                  <span>{cat.name}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Secondary Filter Row */}
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-white/10 text-xs">
+              {/* Crowd Filter Buttons */}
+              <div className="flex items-center gap-2">
+                <span className="text-slate-400 font-medium">Crowd Level:</span>
+                <div className="flex items-center gap-1 bg-slate-950/50 p-1 rounded-xl border border-white/10">
+                  <button
+                    onClick={() => setCrowdFilter('all')}
+                    className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer ${crowdFilter === 'all' ? 'bg-white/20 text-white font-bold' : 'text-slate-400 hover:text-white'}`}
+                  >
+                    All
+                  </button>
+                  <button
+                    onClick={() => setCrowdFilter('low')}
+                    className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer ${crowdFilter === 'low' ? 'bg-emerald-500/30 text-emerald-300 font-bold border border-emerald-500/40' : 'text-slate-400 hover:text-emerald-300'}`}
+                  >
+                    🟢 Low
+                  </button>
+                  <button
+                    onClick={() => setCrowdFilter('moderate')}
+                    className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer ${crowdFilter === 'moderate' ? 'bg-amber-500/30 text-amber-300 font-bold border border-amber-500/40' : 'text-slate-400 hover:text-amber-300'}`}
+                  >
+                    🟡 Mod
+                  </button>
+                  <button
+                    onClick={() => setCrowdFilter('high')}
+                    className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer ${crowdFilter === 'high' ? 'bg-rose-500/30 text-rose-300 font-bold border border-rose-500/40' : 'text-slate-400 hover:text-rose-300'}`}
+                  >
+                    🔴 High
+                  </button>
+                </div>
+              </div>
+
+              {/* Sort By Dropdown */}
+              <div className="flex items-center gap-2">
+                <span className="text-slate-400 font-medium">Sort By:</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="bg-slate-950/70 border border-white/15 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
+                >
+                  <option value="rating">⭐ Highest Rated</option>
+                  <option value="crowd_asc">🟢 Lowest Crowd First</option>
+                  <option value="reviews">🔥 Most Popular</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Results Header */}
+          <div className="flex items-center justify-between text-xs text-slate-400 px-1">
+            <span>
+              Showing <strong className="text-white">{filteredDestinations.length}</strong> destinations
+              {searchQuery && <span> matching "<strong>{searchQuery}</strong>"</span>}
+            </span>
+            {filteredDestinations.length > 0 && (
+              <span>Click any card for crowd timings, hotels & itineraries</span>
+            )}
+          </div>
+
+          {/* Main Content: Map or Grid */}
+          {viewMode === 'map' ? (
+            <div className="space-y-4">
+              <DestinationMap heightClass="h-[520px]" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredDestinations.map(dest => (
+                  <DestinationCard key={dest.id} destination={dest} />
+                ))}
+              </div>
+            </div>
+          ) : filteredDestinations.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredDestinations.map(dest => (
+                <DestinationCard key={dest.id} destination={dest} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 bg-slate-900/40 rounded-3xl border border-white/10 p-8 space-y-4">
+              <div className="text-4xl">🔍</div>
+              <h3 className="text-lg font-bold text-white">No destinations found</h3>
+              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                Try adjusting your search keywords or resetting the category and crowd filters.
+              </p>
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedCategory('All');
+                  setCrowdFilter('all');
+                  setPresetFilter('all');
+                }}
+                className="px-4 py-2 bg-teal-500 text-slate-950 font-bold text-xs rounded-xl hover:bg-teal-400 transition-colors cursor-pointer"
+              >
+                Reset All Filters
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
