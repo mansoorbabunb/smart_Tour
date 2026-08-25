@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { DESTINATIONS_DATA } from '../data/destinationsData';
 import { SUPPORTED_CURRENCIES } from '../services/currencyService';
+import { ThemeSelector } from '../components/ThemeSelector';
 
 const AVAILABLE_CATEGORIES = [
   'Temples',
@@ -242,6 +243,22 @@ export const UserDashboardPage: React.FC = () => {
 
         {/* Right 5 Cols: Preferences & Currency Settings */}
         <div className="lg:col-span-5 space-y-6">
+          {/* UI Color Scheme & Theme Customization */}
+          <div className="bg-slate-900/60 backdrop-blur-2xl rounded-3xl border border-white/10 p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                <span>🎨</span> UI Appearance & Colors
+              </h3>
+              <span className="text-[10px] text-teal-400 font-mono bg-teal-500/10 px-2 py-0.5 rounded-full border border-teal-500/20">
+                Live Preview
+              </span>
+            </div>
+            <p className="text-xs text-slate-300">
+              Customize the look and feel of SmartTour AI with vibrant gradient themes and contrast modes.
+            </p>
+            <ThemeSelector variant="expanded" />
+          </div>
+
           {/* User Preferences Card */}
           <div className="bg-slate-900/60 backdrop-blur-2xl rounded-3xl border border-white/10 p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">

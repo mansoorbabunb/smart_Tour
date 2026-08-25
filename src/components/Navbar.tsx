@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp, PageId } from '../context/AppContext';
 import { SUPPORTED_CURRENCIES } from '../services/currencyService';
+import { ThemeSelector } from './ThemeSelector';
 
 export const Navbar: React.FC = () => {
   const {
@@ -80,9 +81,12 @@ export const Navbar: React.FC = () => {
       </form>
 
       {/* Action Header Items */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2 md:gap-2.5">
+        {/* Theme Palette Switcher */}
+        <ThemeSelector />
+
         {/* Currency Switcher Dropdown */}
-        <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-2.5 py-1 text-xs">
+        <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-2.5 py-1.5 text-xs">
           <span className="text-sm">💱</span>
           <select
             value={preferredCurrency}

@@ -122,7 +122,7 @@ export const DestinationDetailsPage: React.FC = () => {
           {/* Bottom Title & Quick Info */}
           <div className="absolute bottom-6 left-6 right-6 z-10 space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300 font-medium">
-              <span>📍 {selectedDestination.city}, {selectedDestination.state}</span>
+              <span>{selectedDestination.flagEmoji || '📍'} {selectedDestination.city}, {selectedDestination.country || selectedDestination.state} {selectedDestination.continent ? `(${selectedDestination.continent})` : ''}</span>
               <span>•</span>
               <button
                 onClick={() => {

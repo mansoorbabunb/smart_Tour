@@ -21,7 +21,7 @@ import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 
 const AppContent: React.FC = () => {
-  const { currentPage, isVerificationModalOpen, setIsVerificationModalOpen } = useApp();
+  const { currentPage, isVerificationModalOpen, setIsVerificationModalOpen, currentTheme } = useApp();
 
   const renderCurrentPage = () => {
     switch (currentPage) {
@@ -52,9 +52,11 @@ const AppContent: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen font-sans text-slate-100 flex flex-col selection:bg-teal-500 selection:text-slate-950"
+      className={`min-h-screen font-sans flex flex-col transition-colors duration-500 selection:bg-teal-500 selection:text-slate-950 ${
+        currentTheme.mode === 'light' ? 'text-slate-900' : 'text-slate-100'
+      }`}
       style={{
-        background: 'linear-gradient(135deg, #0f172a 0%, #0d3836 50%, #0f172a 100%)'
+        background: currentTheme.colors.bgGradient
       }}
     >
       {/* Simulation Time Header Bar */}

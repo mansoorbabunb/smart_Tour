@@ -4,6 +4,7 @@ import { DESTINATIONS_DATA } from '../data/destinationsData';
 import { DEMO_USERS } from '../services/authService';
 import { firebaseService, VerificationResult } from '../services/firebaseService';
 import { auth } from '../firebase';
+import { ThemePalette, THEME_PALETTES, DEFAULT_THEME_ID, getThemeById, applyThemeVariables } from '../services/themeService';
 
 export type PageId =
   | 'home'
@@ -29,6 +30,11 @@ interface AppContextType {
   selectedDestinationId: string;
   setSelectedDestinationId: (id: string) => void;
   selectedDestination: Destination | null;
+  
+  // Theme & UI Colors
+  themeId: string;
+  currentTheme: ThemePalette;
+  setThemeId: (id: string) => void;
   
   // Search & Filters
   searchQuery: string;
@@ -104,6 +110,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isVerificationModalOpen, setIsVerificationModalOpen] = useState<boolean>(false);
   const [isDatabaseConnected, setIsDatabaseConnected] = useState<boolean>(true);
   
+  // Theme management state
+  const [themeId, setThemeIdState] = useState<string>(() => {
+    try {
+      return localStorage.getItem('smarttour_theme') || DEFAULT_THEME_ID;
+    } catch {
+      return DEFAULT_THEME_ID;
+    }
+  });
+
+  const currentTheme = getThemeById(themeId);
+
+  const setThemeId = (newThemeId: string) => {
+    setThemeIdState(newThemeId);
+    try {
+      localStorage.setItem('smarttour_theme', newThemeId);
+    } catch (e) {
+      console.error(e);
+    }
+    const theme = getThemeById(newThemeId);
+    applyThemeVariables(theme);
+  };
+
+  useEffect(() => {
+    applyThemeVariables(currentTheme);
+  }, [themeId]);
+
   // Currency preference
   const [preferredCurrency, setPreferredCurrencyState] = useState<string>(() => {
     try {
@@ -481,6 +513,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         selectedDestinationId,
         setSelectedDestinationId,
         selectedDestination,
+        themeId,
+        currentTheme,
+        setThemeId,
         searchQuery,
         setSearchQuery,
         selectedCategory,

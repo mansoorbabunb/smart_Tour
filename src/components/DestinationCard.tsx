@@ -37,7 +37,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
             {destination.name}
           </h4>
           <p className="text-[10px] text-slate-400 truncate mt-0.5">
-            {destination.city}, {destination.state}
+            {destination.flagEmoji ? `${destination.flagEmoji} ` : ''}{destination.city}, {destination.country || destination.state}
           </p>
           <div className="mt-2 flex items-center justify-between text-[10px]">
             <span className="text-amber-300 font-bold">⭐ {destination.rating}</span>
@@ -93,7 +93,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
         <div className="absolute bottom-3 left-4 right-4 z-10">
           <div className="flex items-center justify-between text-xs text-slate-300">
             <span className="flex items-center gap-1 font-medium">
-              📍 {destination.city}, {destination.state}
+              {destination.flagEmoji || '📍'} {destination.city}, {destination.country || destination.state}
             </span>
             <span className="bg-amber-400/20 backdrop-blur-md text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-bold text-[11px] flex items-center gap-1">
               ⭐ {destination.rating} <span className="text-[9px] text-amber-200/70 font-normal">({(destination.reviewsCount / 1000).toFixed(0)}k)</span>

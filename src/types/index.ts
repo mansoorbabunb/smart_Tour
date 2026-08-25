@@ -45,7 +45,10 @@ export interface Destination {
   name: string;
   city: string;
   state: string;
-  category: 'Temples' | 'Beaches' | 'Hills' | 'Historical Places' | 'Nature' | 'Adventure' | 'City & Culture';
+  country?: string;
+  continent?: 'Asia' | 'Europe' | 'Americas' | 'Africa' | 'Oceania' | string;
+  flagEmoji?: string;
+  category: 'Temples' | 'Beaches' | 'Hills' | 'Historical Places' | 'Nature' | 'Adventure' | 'City & Culture' | 'Iconic Wonders';
   rating: number;
   reviewsCount: number;
   description: string;

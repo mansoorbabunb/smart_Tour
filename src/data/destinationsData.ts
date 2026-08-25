@@ -1,6 +1,7 @@
 import { Destination } from '../types';
+import { WORLD_DESTINATIONS_DATA } from './worldDestinationsData';
 
-export const DESTINATIONS_DATA: Destination[] = [
+export const INDIAN_DESTINATIONS_DATA: Destination[] = [
   // 1. TAJ MAHAL & MEHTAB BAGH (AGRA, UP)
   {
     id: 'taj-mahal-agra',
@@ -1388,12 +1389,29 @@ export const DESTINATIONS_DATA: Destination[] = [
   }
 ];
 
+export const DESTINATIONS_DATA: Destination[] = [
+  ...INDIAN_DESTINATIONS_DATA,
+  ...WORLD_DESTINATIONS_DATA
+];
+
+export const REGIONS = [
+  { id: 'All', name: 'All Regions', icon: '🌐' },
+  { id: 'Asia', name: 'Asia', icon: '🌏' },
+  { id: 'Europe', name: 'Europe', icon: '🇪🇺' },
+  { id: 'Americas', name: 'Americas', icon: '🌎' },
+  { id: 'Africa', name: 'Africa & Middle East', icon: '🌍' },
+  { id: 'Oceania', name: 'Oceania & Pacific', icon: '🇦🇺' },
+  { id: 'India', name: 'Incredible India', icon: '🇮🇳' }
+];
+
 export const CATEGORIES = [
-  { id: 'All', name: 'All Destinations', icon: '🌍', count: 22 },
-  { id: 'Temples', name: 'Temples & Spiritual', icon: '🛕', count: 4 },
-  { id: 'Historical Places', name: 'Historical & Forts', icon: '🏰', count: 7 },
-  { id: 'Beaches', name: 'Beaches & Coastal', icon: '🏖️', count: 3 },
-  { id: 'Hills', name: 'Hills & Tea Estates', icon: '⛰️', count: 3 },
-  { id: 'Nature', name: 'Nature & Waterfalls', icon: '🌿', count: 3 },
+  { id: 'All', name: 'All Destinations', icon: '🌍', count: DESTINATIONS_DATA.length },
+  { id: 'Iconic Wonders', name: 'Iconic Wonders', icon: '✨', count: 6 },
+  { id: 'Temples', name: 'Temples & Spiritual', icon: '🛕', count: 5 },
+  { id: 'Historical Places', name: 'Historical & Forts', icon: '🏰', count: 12 },
+  { id: 'Beaches', name: 'Beaches & Islands', icon: '🏖️', count: 7 },
+  { id: 'City & Culture', name: 'City & Culture', icon: '🏙️', count: 8 },
+  { id: 'Hills', name: 'Hills & Mountains', icon: '⛰️', count: 4 },
+  { id: 'Nature', name: 'Nature & Wildlife', icon: '🌿', count: 5 },
   { id: 'Adventure', name: 'Adventure & Snow', icon: '⛷️', count: 2 }
 ];

@@ -447,9 +447,32 @@ export const AITripPlannerPage: React.FC = () => {
                       required
                       value={formData.destination}
                       onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
-                      placeholder="e.g. Tirupati, Araku Valley, Visakhapatnam, Goa..."
+                      placeholder="e.g. Tokyo, Paris, Dubai, Rome, Bali, New York, Tirupati..."
                       className="w-full bg-slate-950/60 border border-white/15 rounded-2xl p-3.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span className="text-[10px] text-slate-400 font-medium">Quick Pick:</span>
+                      {[
+                        { label: '🇯🇵 Tokyo', val: 'Tokyo, Japan' },
+                        { label: '🇫🇷 Paris', val: 'Paris, France' },
+                        { label: '🇦🇪 Dubai', val: 'Dubai, UAE' },
+                        { label: '🇮🇹 Rome', val: 'Rome, Italy' },
+                        { label: '🇮🇩 Bali', val: 'Bali, Indonesia' },
+                        { label: '🇺🇸 New York', val: 'New York City, USA' },
+                        { label: '🇨🇭 Switzerland', val: 'Switzerland (Swiss Alps)' },
+                        { label: '🇮🇳 Tirupati', val: 'Tirupati & Tirumala' },
+                        { label: '🇮🇳 Goa', val: 'Goa Coastal' }
+                      ].map(qp => (
+                        <button
+                          key={qp.val}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, destination: qp.val })}
+                          className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-teal-500/20 border border-white/10 text-[10px] text-slate-300 hover:text-teal-300 transition-colors cursor-pointer"
+                        >
+                          {qp.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 

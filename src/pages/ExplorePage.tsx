@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { DESTINATIONS_DATA, CATEGORIES } from '../data/destinationsData';
+import { DESTINATIONS_DATA, CATEGORIES, REGIONS } from '../data/destinationsData';
 import { DestinationCard } from '../components/DestinationCard';
 import { DestinationMap } from '../components/DestinationMap';
 import { FamousRoutesSection } from '../components/FamousRoutesSection';
@@ -9,6 +9,7 @@ import { CrowdLevel } from '../types';
 export const ExplorePage: React.FC = () => {
   const { searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, navigateTo } = useApp();
   const [activeTab, setActiveTab] = useState<'destinations' | 'routes'>('destinations');
+  const [selectedRegion, setSelectedRegion] = useState<string>('All');
   const [crowdFilter, setCrowdFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'rating' | 'crowd_asc' | 'reviews'>('rating');
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
@@ -32,9 +33,20 @@ export const ExplorePage: React.FC = () => {
         dest.name.toLowerCase().includes(q) ||
         dest.city.toLowerCase().includes(q) ||
         dest.state.toLowerCase().includes(q) ||
+        (dest.country && dest.country.toLowerCase().includes(q)) ||
+        (dest.continent && dest.continent.toLowerCase().includes(q)) ||
         dest.tags.some(t => t.toLowerCase().includes(q)) ||
         dest.category.toLowerCase().includes(q);
       if (!matchSearch) return false;
+    }
+
+    // Region match
+    if (selectedRegion !== 'All') {
+      if (selectedRegion === 'India') {
+        if (dest.country && dest.country !== 'India') return false;
+      } else if (dest.continent !== selectedRegion && dest.country !== selectedRegion) {
+        return false;
+      }
     }
 
     // Category match
@@ -75,10 +87,10 @@ export const ExplorePage: React.FC = () => {
             <span>🗺️</span> Destination & Route Explorer
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Discover Incredible India
+            Explore Global & Iconic Destinations
           </h1>
           <p className="text-xs text-slate-300 mt-1">
-            Explore {DESTINATIONS_DATA.length} famous landmarks, spiritual hubs, beaches, hill stations, and iconic road trip routes.
+            Explore {DESTINATIONS_DATA.length} famous landmarks across Asia, Europe, Americas, Africa, Oceania, and India with real-time crowd forecasts.
           </p>
         </div>
 
@@ -112,6 +124,24 @@ export const ExplorePage: React.FC = () => {
         <FamousRoutesSection />
       ) : (
         <>
+          {/* Region Tabs Strip */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none bg-slate-900/40 p-2 rounded-2xl border border-white/10">
+            {REGIONS.map(reg => (
+              <button
+                key={reg.id}
+                onClick={() => setSelectedRegion(reg.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+                  selectedRegion === reg.id
+                    ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 shadow-md shadow-teal-500/25 font-black'
+                    : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white border border-white/10'
+                }`}
+              >
+                <span>{reg.icon}</span>
+                <span>{reg.name}</span>
+              </button>
+            ))}
+          </div>
+
           {/* View Mode & Smart Filter Presets */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
